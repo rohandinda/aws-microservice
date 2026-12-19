@@ -12,7 +12,7 @@ pipeline {
                 // Uses your Docker Hub credentials - ensure 'docker-cred' is registered in Jenkins
                 withDockerRegistry(credentialsId: 'docker-cred', url: 'https://index.docker.io/v1/') {
                     sh "docker build -t rohandindadevops/${env.SERVICE_NAME}:${env.IMAGE_TAG} ."
-                    sh "docker tag rohandindadevops/${env.SERVICE_NAME}:${env.IMAGE_TAG} rohandindadevops/${env.SERVICE_NAME}:$(date +%Y%m%d%H%M)"
+                    sh "docker tag rohandindadevops/${env.SERVICE_NAME}:${env.IMAGE_TAG} rohandindadevops/${env.SERVICE_NAME}:\$(date +%Y%m%d%H%M)"
                 }
             }
         }
