@@ -2,40 +2,22 @@ pipeline {
     agent any
 
     stages {
-        stage('Deploy To Kubernetes') {
+        stage('Deployed to Kubernetes') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'aws-creds', usernameVariable: 'AWS_U', passwordVariable: 'AWS_P')]) {
-                    sh '''
-                        set -e
-                        export AWS_ACCESS_KEY_ID="$AWS_U"
-                        export AWS_SECRET_ACCESS_KEY="$AWS_P"
-                        if ! aws sts get-caller-identity >/dev/null 2>&1; then
-                            export AWS_ACCESS_KEY_ID="$AWS_P"
-                            export AWS_SECRET_ACCESS_KEY="$AWS_U"
-                        fi
-                        aws sts get-caller-identity --output text
-                        aws eks update-kubeconfig --name EKS-1 --region ap-southeast-2
-                        kubectl apply -f deployment-service.yml
-                    '''
+                withKubeCredentials(kubectlCredentials: [[caCertificate: '', clusterName: 'EKS-1', contextName: '', credentialsId: 'k8-token', namespace: 'webapps', serverUrl: 'https://7174C203A37EC6FC3CB4C221A97CA0D2.gr7.ap-southeast-2.eks.amazonaws.com']]) {
+                sh "kubectl apply -f deployment-service.yml"
+                sleep 60
+                    
+                    
                 }
             }
         }
-
-        stage('verify Deployment') {
+        
+        stage('verify deplyoment') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'aws-creds', usernameVariable: 'AWS_U', passwordVariable: 'AWS_P')]) {
-                    sh '''
-                        set -e
-                        export AWS_ACCESS_KEY_ID="$AWS_U"
-                        export AWS_SECRET_ACCESS_KEY="$AWS_P"
-                        if ! aws sts get-caller-identity >/dev/null 2>&1; then
-                            export AWS_ACCESS_KEY_ID="$AWS_P"
-                            export AWS_SECRET_ACCESS_KEY="$AWS_U"
-                        fi
-                        aws eks update-kubeconfig --name EKS-1 --region ap-southeast-2
-                        kubectl get svc -n webapps
-                    '''
-                }
+                withKubeCredentials(kubectlCredentials: [[caCertificate: '', clusterName: 'EKS-1', contextName: '', credentialsId: 'k8-token', namespace: 'webapps', serverUrl: 'https://7174C203A37EC6FC3CB4C221A97CA0D2.gr7.ap-southeast-2.eks.amazonaws.com']]) {
+                    sh "kubectl get all -n webapps"
+}
             }
         }
     }
