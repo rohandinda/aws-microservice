@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'SERVICE_NAME', default: 'adservice', description: 'Name of the microservice to build')
-        string(name: 'IMAGE_TAG', default: 'latest', description: 'Docker image tag')
+        string(name: 'SERVICE_NAME', defaultValue: 'adservice', description: 'Name of the microservice to build')
+        string(name: 'IMAGE_TAG', defaultValue: 'latest', description: 'Docker image tag')
     }
 
     stages {
