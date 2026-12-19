@@ -9,8 +9,9 @@ pipeline {
     stages {
         stage('Deploy To Kubernetes') {
             steps {
-                withCredentials([string(credentialsId: 'k8-token', variable: 'K8_TOKEN')]) {
+                withCredentials([usernamePassword(credentialsId: 'k8-token', usernameVariable: 'K8_USER', passwordVariable: 'K8_PASS')]) {
                     sh '''
+                        if [ -n "$K8_PASS" ]; then K8_TOKEN="$K8_PASS"; else K8_TOKEN="$K8_USER"; fi
                         test -n "$K8_TOKEN" || { echo "k8-token is empty"; exit 1; }
                         echo "$K8_CA" | base64 -d > ca.crt
                         kubectl --server="$K8_SERVER" --certificate-authority=ca.crt --token="$K8_TOKEN" apply -f deployment-service.yml
@@ -21,8 +22,9 @@ pipeline {
 
         stage('verify Deployment') {
             steps {
-                withCredentials([string(credentialsId: 'k8-token', variable: 'K8_TOKEN')]) {
+                withCredentials([usernamePassword(credentialsId: 'k8-token', usernameVariable: 'K8_USER', passwordVariable: 'K8_PASS')]) {
                     sh '''
+                        if [ -n "$K8_PASS" ]; then K8_TOKEN="$K8_PASS"; else K8_TOKEN="$K8_USER"; fi
                         echo "$K8_CA" | base64 -d > ca.crt
                         kubectl --server="$K8_SERVER" --certificate-authority=ca.crt --token="$K8_TOKEN" get svc -n webapps
                     '''
