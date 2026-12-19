@@ -10,15 +10,11 @@ pipeline {
     stages {
         stage('Deploy To Kubernetes') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'k8-token', usernameVariable: 'K8_USER', passwordVariable: 'K8_TOKEN')]) {
+                withCredentials([string(credentialsId: 'k8-token', variable: 'K8_TOKEN')]) {
                     sh '''
                         set -e
-                        case "$K8_TOKEN" in
-                            eyJ*) TOKEN="$K8_TOKEN" ;;
-                            *) case "$K8_USER" in eyJ*) TOKEN="$K8_USER" ;; *) TOKEN="$K8_TOKEN" ;; esac ;;
-                        esac
                         kubectl config set-cluster "$EKS_CLUSTER" --server="$EKS_SERVER" --insecure-skip-tls-verify=true
-                        kubectl config set-credentials jenkins --token="$TOKEN"
+                        kubectl config set-credentials jenkins --token="$K8_TOKEN"
                         kubectl config set-context jenkins --cluster="$EKS_CLUSTER" --user=jenkins --namespace="$NAMESPACE"
                         kubectl config use-context jenkins
 
@@ -31,15 +27,11 @@ pipeline {
 
         stage('Verify Deployment') {
             steps {
-                withCredentials([usernamePassword(credentialsId: 'k8-token', usernameVariable: 'K8_USER', passwordVariable: 'K8_TOKEN')]) {
+                withCredentials([string(credentialsId: 'k8-token', variable: 'K8_TOKEN')]) {
                     sh '''
                         set -e
-                        case "$K8_TOKEN" in
-                            eyJ*) TOKEN="$K8_TOKEN" ;;
-                            *) case "$K8_USER" in eyJ*) TOKEN="$K8_USER" ;; *) TOKEN="$K8_TOKEN" ;; esac ;;
-                        esac
                         kubectl config set-cluster "$EKS_CLUSTER" --server="$EKS_SERVER" --insecure-skip-tls-verify=true
-                        kubectl config set-credentials jenkins --token="$TOKEN"
+                        kubectl config set-credentials jenkins --token="$K8_TOKEN"
                         kubectl config set-context jenkins --cluster="$EKS_CLUSTER" --user=jenkins --namespace="$NAMESPACE"
                         kubectl config use-context jenkins
 
